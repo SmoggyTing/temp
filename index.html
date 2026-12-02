@@ -35,15 +35,15 @@
     .nav-bar {
         background-color: #1a1a1a;
         color: #fff;
-        padding: 16px 15px; /* 调整了内边距，让高度更匀称 */
+        padding: 16px 15px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        
+
         /* 吸顶核心代码 */
         position: sticky;
         top: 0;
-        z-index: 100; 
+        z-index: 100;
     }
 
     .nav-icon {
@@ -65,7 +65,7 @@
     /* 蓝色已支付头部 */
     .header-paid {
         background: linear-gradient(135deg, #68b8fb 0%, #8cc9fe 100%);
-        padding: 20px 20px 40px 20px; /* 底部留出空间给卡片上浮 */
+        padding: 20px 20px 40px 20px;
         position: relative;
     }
 
@@ -78,7 +78,7 @@
 
     /* 主体内容区 */
     .content {
-        margin-top: -20px; /* 让卡片稍微上浮覆盖蓝色背景 */
+        margin-top: -20px;
         position: relative;
         z-index: 10;
         padding-bottom: 20px;
@@ -108,14 +108,14 @@
         display: inline-block;
         width: 4px;
         height: 16px;
-        background-color: #3b82f6; /* 蓝色竖条 */
+        background-color: #3b82f6;
         border-radius: 2px;
         margin-right: 8px;
     }
 
     /* 注意事项特殊标题 */
     .notice-title::before {
-        display: none; /* 去掉蓝色竖条 */
+        display: none;
     }
 
     .notice-icon {
@@ -141,17 +141,17 @@
     .notice-item {
         margin-bottom: 10px;
     }
-    
+
     .notice-item:last-child {
         margin-bottom: 0;
     }
 
     .text-red {
-        color: #e53935; /* 红色字体 */
+        color: #e53935;
     }
 
     .text-gray {
-        color: #777; /* 灰色字体 */
+        color: #777;
     }
 
     /* 信息行布局 */
@@ -196,7 +196,6 @@
         background-color: #ccc;
         border-radius: 3px;
     }
-
 </style>
 </head>
 <body>
@@ -218,7 +217,7 @@
 
     <!-- 主体内容 -->
     <div class="content">
-        
+
         <!-- 注意事项卡片 -->
         <div class="card">
             <div class="card-title notice-title">
@@ -252,7 +251,7 @@
             </div>
             <div class="info-row" style="align-items: center; margin-bottom: 0;">
                 <div class="info-label">身份证号</div>
-                <div class="info-value">51************43**</div>
+                <div class="info-value">51**************43</div>
             </div>
         </div>
 
@@ -302,7 +301,8 @@
             </div>
             <div class="info-row">
                 <div class="info-label">下单时间</div>
-                <div class="info-value">2026-12-03 21:02:55</div>
+                <!-- 改为 id 挂载点，由脚本写入当前时间 -->
+                <div class="info-value" id="order-time">--</div>
             </div>
         </div>
     </div>
@@ -312,6 +312,22 @@
         <div class="home-indicator"></div>
     </div>
 </div>
+
+<script>
+    /* 把 Date 对象格式化为 YYYY-MM-DD HH:mm:ss */
+    function formatDateTime(date) {
+        const pad = n => String(n).padStart(2, '0');
+        return date.getFullYear() + '-' +
+               pad(date.getMonth() + 1) + '-' +
+               pad(date.getDate()) + ' ' +
+               pad(date.getHours()) + ':' +
+               pad(date.getMinutes()) + ':' +
+               pad(date.getSeconds());
+    }
+
+    /* 写入当前时间 */
+    document.getElementById('order-time').textContent = formatDateTime(new Date());
+</script>
 
 </body>
 </html>
