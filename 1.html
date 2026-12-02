@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>挂号记录详情</title>
+<style>
+    /* 基础重置 */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #f4f5f7;
+        color: #333;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* 模拟手机屏幕容器 */
+    .app-container {
+        max-width: 480px;
+        margin: 0 auto;
+        background-color: #f4f5f7;
+        min-height: 100vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* 导航栏 - 吸顶设置 */
+    .nav-bar {
+        background-color: #1a1a1a;
+        color: #fff;
+        padding: 16px 15px; /* 调整了内边距，让高度更匀称 */
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        
+        /* 吸顶核心代码 */
+        position: sticky;
+        top: 0;
+        z-index: 100; 
+    }
+
+    .nav-icon {
+        font-size: 20px;
+        cursor: pointer;
+        width: 30px;
+    }
+
+    .nav-title-container {
+        text-align: center;
+        flex: 1;
+    }
+
+    .nav-title {
+        font-size: 17px;
+        font-weight: 500;
+    }
+
+    /* 蓝色已支付头部 */
+    .header-paid {
+        background: linear-gradient(135deg, #68b8fb 0%, #8cc9fe 100%);
+        padding: 20px 20px 40px 20px; /* 底部留出空间给卡片上浮 */
+        position: relative;
+    }
+
+    .header-paid-title {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    /* 主体内容区 */
+    .content {
+        margin-top: -20px; /* 让卡片稍微上浮覆盖蓝色背景 */
+        position: relative;
+        z-index: 10;
+        padding-bottom: 20px;
+    }
+
+    /* 卡片通用样式 */
+    .card {
+        background-color: #fff;
+        border-radius: 12px;
+        margin: 0 12px 12px;
+        padding: 18px 16px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    /* 卡片标题 */
+    .card-title {
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+        font-weight: bold;
+        color: #111;
+        margin-bottom: 15px;
+    }
+
+    .card-title::before {
+        content: "";
+        display: inline-block;
+        width: 4px;
+        height: 16px;
+        background-color: #3b82f6; /* 蓝色竖条 */
+        border-radius: 2px;
+        margin-right: 8px;
+    }
+
+    /* 注意事项特殊标题 */
+    .notice-title::before {
+        display: none; /* 去掉蓝色竖条 */
+    }
+
+    .notice-icon {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        width: 18px;
+        height: 18px;
+        background-color: #fbeeb8;
+        color: #d4a326;
+        border-radius: 50%;
+        font-size: 12px;
+        font-weight: 900;
+        margin-right: 6px;
+    }
+
+    /* 注意事项文本 */
+    .notice-list {
+        font-size: 14.5px;
+        line-height: 1.6;
+    }
+
+    .notice-item {
+        margin-bottom: 10px;
+    }
+    
+    .notice-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .text-red {
+        color: #e53935; /* 红色字体 */
+    }
+
+    .text-gray {
+        color: #777; /* 灰色字体 */
+    }
+
+    /* 信息行布局 */
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 14px;
+        font-size: 15px;
+    }
+
+    .info-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-label {
+        color: #555;
+        flex-shrink: 0;
+        width: 75px;
+    }
+
+    .info-value {
+        color: #222;
+        text-align: right;
+        flex: 1;
+        word-break: break-all;
+        padding-left: 10px;
+    }
+
+    /* 底部安全区 */
+    .home-indicator-container {
+        margin-top: auto;
+        padding: 10px 0 15px;
+        display: flex;
+        justify-content: center;
+        background-color: #f4f5f7;
+    }
+
+    .home-indicator {
+        width: 130px;
+        height: 5px;
+        background-color: #ccc;
+        border-radius: 3px;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- 顶部导航 (吸顶) -->
+    <div class="nav-bar">
+        <div class="nav-icon">✕</div>
+        <div class="nav-title-container">
+            <div class="nav-title">挂号记录详情</div>
+        </div>
+        <div class="nav-icon" style="text-align: right;">•••</div>
+    </div>
+
+    <!-- 蓝色状态区域 -->
+    <div class="header-paid">
+        <div class="header-paid-title">已支付！</div>
+    </div>
+
+    <!-- 主体内容 -->
+    <div class="content">
+        
+        <!-- 注意事项卡片 -->
+        <div class="card">
+            <div class="card-title notice-title">
+                <span class="notice-icon">!</span>注意事项
+            </div>
+            <div class="notice-list">
+                <div class="notice-item text-red">
+                    1、挂号后请凭电子健康卡二维码到各就诊区导诊台扫码签到，按签到先后顺序就诊。
+                </div>
+                <div class="notice-item text-red">
+                    2、挂号预约需提前预约日期至少一天（早上07:00-晚上10:00）申请退款。
+                </div>
+                <div class="notice-item text-gray">
+                    3、当日挂号不能线上申请退款，若需申请，请到退费窗口咨询详情。
+                </div>
+                <div class="notice-item text-gray">
+                    4、当日仅能取消五次订单，超过五次后将无法预约。
+                </div>
+                <div class="notice-item text-gray">
+                    5、一周仅能申请退款3次，超过将无法退款。
+                </div>
+            </div>
+        </div>
+
+        <!-- 患者信息 -->
+        <div class="card">
+            <div class="card-title">患者信息</div>
+            <div class="info-row" style="align-items: center;">
+                <div class="info-label">患者姓名</div>
+                <div class="info-value">*若霜</div>
+            </div>
+            <div class="info-row" style="align-items: center; margin-bottom: 0;">
+                <div class="info-label">身份证号</div>
+                <div class="info-value">51************43**</div>
+            </div>
+        </div>
+
+        <!-- 就诊信息 -->
+        <div class="card">
+            <div class="card-title">就诊信息</div>
+            <div class="info-row">
+                <div class="info-label">所在院区</div>
+                <div class="info-value">华西坝院区</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">医生姓名</div>
+                <div class="info-value">晏会</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">号别</div>
+                <div class="info-value">晏会副教授-胃肠外科-门诊</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">医生职称</div>
+                <div class="info-value">副教授</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">就诊科室</div>
+                <div class="info-value">胃肠外科-门诊</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">就诊地址</div>
+                <div class="info-value">华西坝院区门诊2F D区胃肠外科诊室02</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">报到时间</div>
+                <div class="info-value">2026-12-04 09:30~10:00</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">挂号费</div>
+                <div class="info-value">20.00元</div>
+            </div>
+        </div>
+
+        <!-- 订单信息 -->
+        <div class="card">
+            <div class="card-title">订单信息</div>
+            <div class="info-row">
+                <div class="info-label">订单号</div>
+                <div class="info-value">Z1244975815591628800jrgh</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">下单时间</div>
+                <div class="info-value">2026-12-03 21:02:55</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部指示条 -->
+    <div class="home-indicator-container">
+        <div class="home-indicator"></div>
+    </div>
+</div>
+
+</body>
+</html>
