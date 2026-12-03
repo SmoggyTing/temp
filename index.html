@@ -1,333 +1,525 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>挂号记录详情</title>
-<style>
-    /* 基础重置 */
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>挂号详情</title>
+    <style>
+        /* 基础重置与变量 */
+        :root {
+            --primary-color: #00c9b7; 
+            --bg-color: #f5f7fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-sub: #888888;
+            --text-light: #b0b0b0;
+            --border-color: #eeeeee;
+            --orange-color: #e67e22;
+        }
 
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-        background-color: #f4f5f7;
-        color: #333;
-        line-height: 1.5;
-        -webkit-font-smoothing: antialiased;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
 
-    /* 模拟手机屏幕容器 */
-    .app-container {
-        max-width: 480px;
-        margin: 0 auto;
-        background-color: #f4f5f7;
-        min-height: 100vh;
-        position: relative;
-        display: flex;
-        flex-direction: column;
-    }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+        }
 
-    /* 导航栏 - 吸顶设置 */
-    .nav-bar {
-        background-color: #1a1a1a;
-        color: #fff;
-        padding: 16px 15px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+        .app-container {
+            width: 100%;
+            max-width: 414px;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 80px;
+        }
 
-        /* 吸顶核心代码 */
-        position: sticky;
-        top: 0;
-        z-index: 100;
-    }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: transparent;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .header-title {
+            font-size: 17px;
+            font-weight: 500;
+        }
+        
+        .header-icon {
+            font-size: 20px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
 
-    .nav-icon {
-        font-size: 20px;
-        cursor: pointer;
-        width: 30px;
-    }
+        .status-banner {
+            background: linear-gradient(to bottom, #e0f7f4, transparent);
+            padding: 10px 20px 20px;
+        }
 
-    .nav-title-container {
-        text-align: center;
-        flex: 1;
-    }
+        .status-title {
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
 
-    .nav-title {
-        font-size: 17px;
-        font-weight: 500;
-    }
+        .status-title svg {
+            width: 24px;
+            height: 24px;
+            margin-right: 8px;
+            fill: var(--primary-color);
+        }
 
-    /* 蓝色已支付头部 */
-    .header-paid {
-        background: linear-gradient(135deg, #68b8fb 0%, #8cc9fe 100%);
-        padding: 20px 20px 40px 20px;
-        position: relative;
-    }
+        .status-desc {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
 
-    .header-paid-title {
-        color: #ffffff;
-        font-size: 24px;
-        font-weight: bold;
-        letter-spacing: 1px;
-    }
+        /* 卡片通用样式 */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            margin: 0 15px 15px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+        }
 
-    /* 主体内容区 */
-    .content {
-        margin-top: -20px;
-        position: relative;
-        z-index: 10;
-        padding-bottom: 20px;
-    }
+        /* 医院及医生信息卡片 */
+        .hospital-name {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        
+        .hospital-name::before {
+            content: '🏥';
+            margin-right: 5px;
+            font-size: 14px;
+        }
 
-    /* 卡片通用样式 */
-    .card {
-        background-color: #fff;
-        border-radius: 12px;
-        margin: 0 12px 12px;
-        padding: 18px 16px;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-    }
+        .doctor-main-info {
+            display: flex;
+            align-items: stretch;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
 
-    /* 卡片标题 */
-    .card-title {
-        display: flex;
-        align-items: center;
-        font-size: 16px;
-        font-weight: bold;
-        color: #111;
-        margin-bottom: 15px;
-    }
+        .date-box {
+            border: 1px solid var(--orange-color);
+            border-radius: 8px;
+            padding: 5px 10px;
+            text-align: center;
+            margin-right: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
 
-    .card-title::before {
-        content: "";
-        display: inline-block;
-        width: 4px;
-        height: 16px;
-        background-color: #3b82f6;
-        border-radius: 2px;
-        margin-right: 8px;
-    }
+        .date-num {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--orange-color);
+            line-height: 1.2;
+        }
 
-    /* 注意事项特殊标题 */
-    .notice-title::before {
-        display: none;
-    }
+        .date-label {
+            font-size: 11px;
+            color: var(--orange-color);
+        }
 
-    .notice-icon {
-        display: inline-flex;
-        justify-content: center;
-        align-items: center;
-        width: 18px;
-        height: 18px;
-        background-color: #fbeeb8;
-        color: #d4a326;
-        border-radius: 50%;
-        font-size: 12px;
-        font-weight: 900;
-        margin-right: 6px;
-    }
+        .info-details {
+            flex: 1;
+        }
 
-    /* 注意事项文本 */
-    .notice-list {
-        font-size: 14.5px;
-        line-height: 1.6;
-    }
+        .date-time {
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
 
-    .notice-item {
-        margin-bottom: 10px;
-    }
+        .time-slot, .department {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 3px;
+        }
 
-    .notice-item:last-child {
-        margin-bottom: 0;
-    }
+        .doctor-name {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
 
-    .text-red {
-        color: #e53935;
-    }
+        .doctor-name .name {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
 
-    .text-gray {
-        color: #777;
-    }
+        .doctor-name .title {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
 
-    /* 信息行布局 */
-    .info-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 14px;
-        font-size: 15px;
-    }
+        /* 患者信息卡片 */
+        .patient-info-row {
+            display: flex;
+            align-items: center;
+            padding-bottom: 5px; /* 调整了底部间距 */
+        }
 
-    .info-row:last-child {
-        margin-bottom: 0;
-    }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-    .info-label {
-        color: #555;
-        flex-shrink: 0;
-        width: 75px;
-    }
+        .patient-details {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text-sub);
+        }
 
-    .info-value {
-        color: #222;
-        text-align: right;
-        flex: 1;
-        word-break: break-all;
-        padding-left: 10px;
-    }
+        .patient-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 3px;
+        }
 
-    /* 底部安全区 */
-    .home-indicator-container {
-        margin-top: auto;
-        padding: 10px 0 15px;
-        display: flex;
-        justify-content: center;
-        background-color: #f4f5f7;
-    }
+        /* 调整了二维码图标的尺寸和颜色 */
+        .qrcode-icon {
+            width: 28px;
+            height: 28px;
+            fill: #666; /* 使用稍微深一点的灰色显得更真实 */
+        }
 
-    .home-indicator {
-        width: 130px;
-        height: 5px;
-        background-color: #ccc;
-        border-radius: 3px;
-    }
-</style>
+        /* 预约信息列表 */
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: var(--text-sub);
+        }
+
+        .info-value {
+            color: var(--text-main);
+            text-align: right;
+            max-width: 65%;
+        }
+        
+        .info-value.highlight {
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+        }
+        
+        .info-value.highlight::before {
+            content: '📍';
+            font-size: 12px;
+            margin-right: 4px;
+        }
+
+        /* 常见问题 */
+        .faq-header {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .faq-header::before {
+            content: '!';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background-color: var(--orange-color);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+
+        .faq-item {
+            margin-bottom: 15px;
+        }
+        
+        .faq-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .faq-q {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .faq-q::before {
+            content: 'Q';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 16px;
+            font-size: 11px;
+            margin-right: 6px;
+            font-weight: normal;
+        }
+
+        .faq-a {
+            font-size: 13px;
+            color: var(--text-sub);
+            line-height: 1.5;
+            padding-left: 22px;
+        }
+
+        /* 底部操作栏 */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 414px;
+            background-color: var(--card-bg);
+            padding: 15px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--text-sub);
+            color: var(--text-main);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* 隐藏滚动条但保留滚动功能 */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
 </head>
 <body>
 
 <div class="app-container">
-    <!-- 顶部导航 (吸顶) -->
-    <div class="nav-bar">
-        <div class="nav-icon">✕</div>
-        <div class="nav-title-container">
-            <div class="nav-title">挂号记录详情</div>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <div class="header-icon">〈</div>
+        <div class="header-title">挂号详情</div>
+        <div class="header-icon">···</div>
+    </header>
+
+    <!-- 状态横幅 -->
+    <div class="status-banner">
+        <div class="status-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            挂号成功
         </div>
-        <div class="nav-icon" style="text-align: right;">•••</div>
+        <div class="status-desc">请在就诊当日准时前往</div>
     </div>
 
-    <!-- 蓝色状态区域 -->
-    <div class="header-paid">
-        <div class="header-paid-title">已支付！</div>
-    </div>
-
-    <!-- 主体内容 -->
-    <div class="content">
-
-        <!-- 注意事项卡片 -->
-        <div class="card">
-            <div class="card-title notice-title">
-                <span class="notice-icon">!</span>注意事项
+    <!-- 医生主卡片 -->
+    <div class="card">
+        <div class="hospital-name">四川大学华西医院（华西坝院区）〉</div>
+        <div class="doctor-main-info">
+            <div class="date-box">
+                <div class="date-num">5</div>
+                <div class="date-label">诊号</div>
             </div>
-            <div class="notice-list">
-                <div class="notice-item text-red">
-                    1、挂号后请凭电子健康卡二维码到各就诊区导诊台扫码签到，按签到先后顺序就诊。
-                </div>
-                <div class="notice-item text-red">
-                    2、挂号预约需提前预约日期至少一天（早上07:00-晚上10:00）申请退款。
-                </div>
-                <div class="notice-item text-gray">
-                    3、当日挂号不能线上申请退款，若需申请，请到退费窗口咨询详情。
-                </div>
-                <div class="notice-item text-gray">
-                    4、当日仅能取消五次订单，超过五次后将无法预约。
-                </div>
-                <div class="notice-item text-gray">
-                    5、一周仅能申请退款3次，超过将无法退款。
-                </div>
+            <div class="info-details">
+                <div class="date-time">12月04日 星期五</div>
+                <div class="time-slot">上午 09:00–09:30</div>
+            </div>
+            <div class="doctor-name">
+                <div class="name">晏会</div>
+                <div class="title">副教授</div>
+                <div class="title">胃肠外科</div>
             </div>
         </div>
-
-        <!-- 患者信息 -->
-        <div class="card">
-            <div class="card-title">患者信息</div>
-            <div class="info-row" style="align-items: center;">
-                <div class="info-label">患者姓名</div>
-                <div class="info-value">*若霜</div>
+        
+        <!-- 患者信息（已完成脱敏） -->
+        <div class="patient-info-row">
+            <div class="avatar">
+                <!-- 占位头像 -->
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="#ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
             </div>
-            <div class="info-row" style="align-items: center; margin-bottom: 0;">
-                <div class="info-label">身份证号</div>
-                <div class="info-value">51**************43</div>
+            <div class="patient-details">
+                <div class="patient-name">*若霜</div>
+                <div>女 20岁 &nbsp; 172****6193</div>
             </div>
-        </div>
-
-        <!-- 就诊信息 -->
-        <div class="card">
-            <div class="card-title">就诊信息</div>
-            <div class="info-row">
-                <div class="info-label">所在院区</div>
-                <div class="info-value">华西坝院区</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">医生姓名</div>
-                <div class="info-value">晏会</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">号别</div>
-                <div class="info-value">晏会副教授-胃肠外科-门诊</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">医生职称</div>
-                <div class="info-value">副教授</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">就诊科室</div>
-                <div class="info-value">胃肠外科-门诊</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">就诊地址</div>
-                <div class="info-value">华西坝院区门诊2F D区胃肠外科诊室02</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">报到时间</div>
-                <div class="info-value">2026-12-04 09:30~10:00</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">挂号费</div>
-                <div class="info-value">20.00元</div>
-            </div>
-        </div>
-
-        <!-- 订单信息 -->
-        <div class="card">
-            <div class="card-title">订单信息</div>
-            <div class="info-row">
-                <div class="info-label">订单号</div>
-                <div class="info-value">Z1244975815591628800jrgh</div>
-            </div>
-            <div class="info-row">
-                <div class="info-label">下单时间</div>
-                <!-- 改为 id 挂载点，由脚本写入当前时间 -->
-                <div class="info-value" id="order-time">--</div>
-            </div>
+            
+            <!-- 拟真二维码图标 -->
+            <svg class="qrcode-icon" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
+              <!-- 左上角定位点 -->
+              <path d="M0 0h10v10H0V0zm2 2v6h6V2H2z"/>
+              <!-- 右上角定位点 -->
+              <path d="M20 0h10v10H20V0zm2 2v6h6V2h-6z"/>
+              <!-- 左下角定位点 -->
+              <path d="M0 20h10v10H0V20zm2 2v6h6v-6H2z"/>
+              <!-- 随机数据点阵 -->
+              <rect x="12" y="2" width="2" height="2"/>
+              <rect x="16" y="4" width="2" height="2"/>
+              <rect x="12" y="8" width="2" height="2"/>
+              <rect x="2" y="12" width="2" height="2"/>
+              <rect x="6" y="14" width="2" height="2"/>
+              <rect x="8" y="12" width="2" height="2"/>
+              <rect x="4" y="16" width="2" height="2"/>
+              <rect x="12" y="12" width="2" height="2"/>
+              <rect x="16" y="12" width="2" height="2"/>
+              <rect x="20" y="12" width="2" height="2"/>
+              <rect x="24" y="14" width="2" height="2"/>
+              <rect x="28" y="12" width="2" height="2"/>
+              <rect x="14" y="16" width="4" height="4"/>
+              <rect x="22" y="16" width="2" height="2"/>
+              <rect x="26" y="18" width="2" height="2"/>
+              <rect x="12" y="22" width="2" height="2"/>
+              <rect x="16" y="24" width="2" height="2"/>
+              <rect x="20" y="22" width="2" height="2"/>
+              <rect x="24" y="24" width="2" height="2"/>
+              <rect x="28" y="26" width="2" height="2"/>
+              <rect x="14" y="28" width="2" height="2"/>
+              <rect x="22" y="28" width="2" height="2"/>
+            </svg>
+            
         </div>
     </div>
 
-    <!-- 底部指示条 -->
-    <div class="home-indicator-container">
-        <div class="home-indicator"></div>
+    <!-- 预约详细信息 -->
+    <div class="card">
+        <div class="section-title">预约信息</div>
+        <div class="info-list">
+            <div class="info-item">
+                <span class="info-label">就诊院区</span>
+                <span class="info-value">华西坝院区</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">就诊科室</span>
+                <span class="info-value">胃肠外科</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">医生姓名</span>
+                <span class="info-value">晏会</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">就诊时间</span>
+                <span class="info-value">2026-12-04</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">候诊时段</span>
+                <span class="info-value">上午 09:00–09:30</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">诊号</span>
+                <span class="info-value">5</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">金额</span>
+                <span class="info-value">20元</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">就诊地点</span>
+                <span class="info-value">华西坝院区第三门诊二楼</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">医院地址</span>
+                <span class="info-value highlight">成都市武侯区国学巷37号</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">预约渠道</span>
+                <span class="info-value">华医通 APP</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 常见问题 -->
+    <div class="card">
+        <div class="faq-header">常见问题</div>
+        
+        <div class="faq-item">
+            <div class="faq-q">如何就诊？</div>
+            <div class="faq-a">无需取号，请持就诊卡或电子健康卡到科室护士站报到看诊；为不影响您就诊，上午号11:30，下午号15:30前必须到达诊室候诊。</div>
+        </div>
+        
+        <div class="faq-item">
+            <div class="faq-q">如何退号？</div>
+            <div class="faq-a">如需退号，请在就诊日期前一天的19:00前操作；一个自然月挂号缴费成功后有3次退号机会，超量后不可再次退号；非线上支付的挂号暂不支持线上退号。</div>
+        </div>
+    </div>
+
+    <!-- 底部操作按钮 -->
+    <div class="bottom-bar">
+        <button class="btn btn-outline">申请退号</button>
+        <button class="btn btn-primary">再次预约</button>
     </div>
 </div>
-
-<script>
-    /* 把 Date 对象格式化为 YYYY-MM-DD HH:mm:ss */
-    function formatDateTime(date) {
-        const pad = n => String(n).padStart(2, '0');
-        return date.getFullYear() + '-' +
-               pad(date.getMonth() + 1) + '-' +
-               pad(date.getDate()) + ' ' +
-               pad(date.getHours()) + ':' +
-               pad(date.getMinutes()) + ':' +
-               pad(date.getSeconds());
-    }
-
-    /* 写入当前时间 */
-    document.getElementById('order-time').textContent = formatDateTime(new Date());
-</script>
 
 </body>
 </html>
