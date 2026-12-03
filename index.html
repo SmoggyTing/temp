@@ -40,17 +40,24 @@
             padding-bottom: 80px;
         }
 
+        /* ===== 吸顶头部：加上不透明背景 ===== */
         .header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 15px 20px;
-            background: transparent;
+            background-color: var(--card-bg); /* ← 关键：白色背景跟着吸顶 */
             position: sticky;
             top: 0;
             z-index: 10;
+            transition: box-shadow 0.2s ease;
         }
-        
+
+        /* 滚动后加一条淡淡的阴影，区分层级 */
+        .header.is-scrolled {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
         .header-title {
             font-size: 17px;
             font-weight: 500;
@@ -181,7 +188,7 @@
         .patient-info-row {
             display: flex;
             align-items: center;
-            padding-bottom: 5px; /* 调整了底部间距 */
+            padding-bottom: 5px;
         }
 
         .avatar {
@@ -215,11 +222,10 @@
             margin-bottom: 3px;
         }
 
-        /* 调整了二维码图标的尺寸和颜色 */
         .qrcode-icon {
             width: 28px;
             height: 28px;
-            fill: #666; /* 使用稍微深一点的灰色显得更真实 */
+            fill: #666;
         }
 
         /* 预约信息列表 */
@@ -360,7 +366,6 @@
             color: white;
         }
         
-        /* 隐藏滚动条但保留滚动功能 */
         ::-webkit-scrollbar {
             width: 0px;
             background: transparent;
@@ -370,8 +375,8 @@
 <body>
 
 <div class="app-container">
-    <!-- 顶部导航 -->
-    <header class="header">
+    <!-- 顶部导航（吸顶 + 白色背景） -->
+    <header class="header" id="header">
         <div class="header-icon">〈</div>
         <div class="header-title">挂号详情</div>
         <div class="header-icon">···</div>
@@ -405,10 +410,8 @@
             </div>
         </div>
         
-        <!-- 患者信息（已完成脱敏） -->
         <div class="patient-info-row">
             <div class="avatar">
-                <!-- 占位头像 -->
                 <svg viewBox="0 0 24 24" width="24" height="24" fill="#ccc"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
             </div>
             <div class="patient-details">
@@ -416,15 +419,10 @@
                 <div>女 20岁 &nbsp; 172****6193</div>
             </div>
             
-            <!-- 拟真二维码图标 -->
             <svg class="qrcode-icon" viewBox="0 0 30 30" xmlns="http://www.w3.org/2000/svg">
-              <!-- 左上角定位点 -->
               <path d="M0 0h10v10H0V0zm2 2v6h6V2H2z"/>
-              <!-- 右上角定位点 -->
               <path d="M20 0h10v10H20V0zm2 2v6h6V2h-6z"/>
-              <!-- 左下角定位点 -->
               <path d="M0 20h10v10H0V20zm2 2v6h6v-6H2z"/>
-              <!-- 随机数据点阵 -->
               <rect x="12" y="2" width="2" height="2"/>
               <rect x="16" y="4" width="2" height="2"/>
               <rect x="12" y="8" width="2" height="2"/>
@@ -448,7 +446,6 @@
               <rect x="14" y="28" width="2" height="2"/>
               <rect x="22" y="28" width="2" height="2"/>
             </svg>
-            
         </div>
     </div>
 
@@ -520,6 +517,22 @@
         <button class="btn btn-primary">再次预约</button>
     </div>
 </div>
+
+<script>
+    // 滚动时为吸顶头部添加阴影
+    (function () {
+        var header = document.getElementById('header');
+        var onScroll = function () {
+            if (window.scrollY > 8) {
+                header.classList.add('is-scrolled');
+            } else {
+                header.classList.remove('is-scrolled');
+            }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    })();
+</script>
 
 </body>
 </html>
